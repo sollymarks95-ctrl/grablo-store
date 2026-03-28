@@ -1,0 +1,1323 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GRABLO Admin</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0D1117;--sb:#161B22;--card:#1C2128;--c2:#21262D;--bdr:#30363D;--txt:#E6EDF3;--mut:#8B949E;--org:#FF6600;--org2:#b34500;--grn:#3FB950;--red:#F85149;--blue:#58A6FF;--yel:#D29922;--pur:#A78BFA}
+body{font-family:system-ui,sans-serif;background:var(--bg);color:var(--txt);direction:rtl;min-height:100vh;display:flex;font-size:13px}
+a{color:inherit;text-decoration:none}button{cursor:pointer;font-family:inherit;border:none;outline:none}
+/* SIDEBAR */
+#sb{width:196px;background:var(--sb);border-left:1px solid var(--bdr);display:flex;flex-direction:column;height:100vh;flex-shrink:0;position:fixed;right:0;top:0;overflow-y:auto;z-index:50}
+.sb-logo{padding:16px;font-size:20px;font-weight:900;letter-spacing:1.5px;border-bottom:1px solid var(--bdr);cursor:pointer}
+.sb-logo em{color:var(--org);font-style:normal}
+.sb-nav{padding:6px 0;flex:1}
+.sbn{display:flex;align-items:center;gap:8px;padding:9px 14px;color:var(--mut);font-size:12px;font-weight:500;transition:all .15s;background:none;border-right:3px solid transparent;width:100%;text-align:right;border-top:none;border-bottom:none;border-left:none}
+.sbn:hover{color:var(--txt);background:rgba(255,255,255,.04)}
+.sbn.act{color:var(--org);border-right-color:var(--org);background:rgba(255,102,0,.08)}
+.sbn.new-feat{color:var(--pur)}
+.sb-sep{height:1px;background:var(--bdr);margin:5px 0}
+.sb-info{padding:10px 14px;font-size:10px;color:var(--mut)}
+.sb-info span{color:var(--grn);font-weight:700}
+/* MAIN */
+#main{flex:1;margin-right:196px;height:100vh;overflow-y:auto}
+.scr{display:none;padding:22px}
+.scr.act{display:block}
+.ptitle{font-size:18px;font-weight:800;margin-bottom:3px}
+.psub{font-size:12px;color:var(--mut);margin-bottom:18px}
+/* STATS */
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.stat{background:var(--card);border:1px solid var(--bdr);border-radius:8px;padding:12px 14px}
+.sl{font-size:10px;color:var(--mut);text-transform:uppercase;letter-spacing:.4px;margin-bottom:5px}
+.sv{font-size:22px;font-weight:800}
+.sd{font-size:10px;margin-top:2px}.up{color:var(--grn)}.dn{color:var(--red)}
+/* CARDS */
+.card{background:var(--card);border:1px solid var(--bdr);border-radius:8px;margin-bottom:12px}
+.ch{padding:12px 14px;border-bottom:1px solid var(--bdr);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.ct{font-size:13px;font-weight:600}
+.cb{padding:14px}
+/* TABLE */
+table{width:100%;border-collapse:collapse}
+th{padding:7px 10px;text-align:right;color:var(--mut);font-size:10px;font-weight:500;border-bottom:1px solid var(--bdr);white-space:nowrap;text-transform:uppercase}
+td{padding:8px 10px;border-bottom:1px solid rgba(48,54,61,.5);font-size:12px;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(255,255,255,.018)}
+/* BADGES */
+.badge{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:4px;font-size:10px;font-weight:600}
+.bg{background:#0d2818;color:var(--grn)}.bb{background:#0c2040;color:var(--blue)}.bo{background:#2a1500;color:var(--org)}.br{background:#2a0808;color:var(--red)}.bm{background:var(--c2);color:var(--mut)}.bpu{background:#1e1040;color:var(--pur)}
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:5px;padding:7px 13px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s;font-family:inherit;border:none}
+.btn-o{background:var(--org);color:#fff}.btn-o:hover{background:var(--org2)}
+.btn-g{background:transparent;color:var(--mut);border:1px solid var(--bdr)}.btn-g:hover{color:var(--txt);border-color:var(--mut)}
+.btn-grn{background:#1a4a24;color:var(--grn)}
+.btn-sm{padding:4px 9px;font-size:11px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+/* FORM */
+.fi{width:100%;background:var(--c2);border:1px solid var(--bdr);border-radius:6px;padding:8px 11px;color:var(--txt);font-size:12px;font-family:inherit;outline:none;transition:border .15s}
+.fi:focus{border-color:var(--org)}
+.fi::placeholder{color:#555}
+select.fi option{background:var(--c2)}
+.fg{margin-bottom:11px}
+.fl{font-size:11px;color:var(--mut);margin-bottom:4px;display:flex;align-items:center;gap:5px}
+.req{color:var(--org);font-size:9px}
+.fr2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fr3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.ig{display:flex;gap:6px}.ig .fi{flex:1}
+/* STEPS */
+.steps-bar{display:flex;margin-bottom:14px;border-bottom:1px solid var(--bdr)}
+.sb-step{flex:1;padding:8px;font-size:11px;font-weight:500;color:var(--mut);text-align:center}
+.sb-step.done{color:var(--grn)}.sb-step.cur{color:var(--org)}
+/* SPINNER */
+.spinner{width:28px;height:28px;border:3px solid var(--bdr);border-top-color:var(--org);border-radius:50%;animation:spin 1s linear infinite;margin:0 auto 10px}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* IMAGE CANVAS */
+#img-canvas{border-radius:8px;display:block;max-width:100%}
+.img-preview-wrap{background:#000;border-radius:8px;overflow:hidden;margin-bottom:10px;text-align:center;padding:10px}
+/* TikTok UI */
+.tk-hashtag-grid{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.tk-tag{padding:5px 12px;background:var(--c2);border:1px solid var(--bdr);border-radius:16px;font-size:12px;cursor:pointer;transition:all .15s;color:var(--mut)}
+.tk-tag:hover,.tk-tag.act{background:rgba(238,29,82,.15);border-color:#EE1D52;color:#EE1D52}
+.tk-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+.tk-card{background:var(--c2);border:1px solid var(--bdr);border-radius:10px;overflow:hidden;cursor:pointer;transition:all .15s}
+.tk-card:hover{border-color:var(--org);transform:translateY(-2px)}
+.tk-card-img{aspect-ratio:4/5;display:flex;align-items:center;justify-content:center;font-size:60px;position:relative;background:linear-gradient(135deg,#1a1a2e,#16213e)}
+.tk-card-play{position:absolute;bottom:10px;right:10px;width:36px;height:36px;background:rgba(255,255,255,.9);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px}
+.tk-views{position:absolute;top:8px;right:8px;background:rgba(0,0,0,.7);color:#fff;font-size:10px;font-weight:700;padding:2px 8px;border-radius:8px}
+.tk-card-body{padding:10px}
+.tk-nm{font-size:12px;font-weight:700;margin-bottom:4px;color:var(--txt)}
+.tk-hook{font-size:10px;color:var(--mut);margin-bottom:6px}
+.tk-pr{font-size:14px;font-weight:800;color:var(--org)}
+/* Settings SVC */
+.svc-card{background:var(--card);border:1px solid var(--bdr);border-radius:8px;margin-bottom:10px;overflow:hidden}
+.svc-hd{padding:11px 14px;display:flex;align-items:center;gap:10px;cursor:pointer;user-select:none}
+.svc-ic{width:26px;height:26px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+.svc-nm{font-weight:600;font-size:13px;flex:1}
+.svc-st{font-size:10px;padding:2px 7px;border-radius:3px;font-weight:600}
+.ok{background:#0d2818;color:var(--grn)}.no{background:var(--c2);color:var(--mut)}
+.svc-body{padding:0 14px 14px;border-top:1px solid var(--bdr)}
+.svc-tog{color:var(--mut);font-size:10px;transition:transform .2s}
+.svc-card.open .svc-tog{transform:rotate(90deg)}
+/* ENV box */
+.env-box{background:#010a02;border:1px solid #1a3020;border-radius:6px;padding:12px;font-family:monospace;font-size:11px;color:#6ee78c;line-height:1.7;white-space:pre;overflow-x:auto;max-height:240px}
+/* INFO BOXES */
+.info-box{background:#061220;border:1px solid #1a3048;border-radius:6px;padding:9px 12px;font-size:11px;color:#7ab8e0;line-height:1.5;margin-top:8px}
+.warn-box{background:#1a1000;border:1px solid #4a3000;border-radius:6px;padding:9px 12px;font-size:11px;color:#d4aa50;margin:8px 0}
+/* TOAST */
+#toast{position:fixed;bottom:20px;right:210px;padding:9px 16px;border-radius:6px;font-size:12px;font-weight:700;opacity:0;transition:opacity .3s;pointer-events:none;z-index:1000}
+#toast.show{opacity:1}
+/* Product preview card */
+.prod-prev{background:linear-gradient(135deg,#f0f0ff,#e0e4ff);border-radius:10px;overflow:hidden;border:1px solid var(--bdr)}
+.pp-img{height:220px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:70px;position:relative;background:linear-gradient(135deg,#f0f0ff,#dde0ff)}
+.pp-brand-bar{position:absolute;bottom:0;left:0;right:0;background:#0D1526;padding:5px 12px;display:flex;align-items:center;justify-content:space-between}
+.pp-logo-o{color:var(--org);font-weight:900;font-size:13px}
+.pp-logo-w{color:#fff;font-weight:900;font-size:13px}
+.pp-nm-bar{font-size:11px;color:rgba(230,230,240,.8);font-weight:600}
+.pp-body{padding:12px}
+.pp-title{font-size:14px;font-weight:800;margin-bottom:6px}
+.pp-price{font-size:20px;font-weight:900;color:var(--org)}
+.pp-old{font-size:12px;color:var(--mut);text-decoration:line-through;margin-right:6px}
+.pp-disc{background:var(--red);color:#fff;font-size:10px;font-weight:700;padding:2px 6px;border-radius:3px}
+.pp-stk{font-size:11px;color:var(--red);font-weight:600;margin-top:6px}
+/* Shipping editor */
+.ship-row{display:flex;align-items:center;gap:10px;padding:10px;background:var(--c2);border-radius:6px;margin-bottom:6px;border:1px solid var(--bdr)}
+.ship-nm{font-weight:600;font-size:12px;flex:1}
+.ship-pr{font-size:14px;font-weight:800;color:var(--org)}
+.ship-days{font-size:10px;color:var(--mut)}
+/* Price calc */
+.pc-box{background:var(--c2);border:1px solid var(--bdr);border-radius:6px;padding:11px;margin-bottom:12px}
+.pc-row{display:flex;justify-content:space-between;font-size:12px;padding:2px 0}
+.pc-fin{font-size:14px;font-weight:800;padding-top:8px;margin-top:5px;border-top:1px solid var(--bdr)}
+/* TikTok hashtag loading */
+.tk-loading{text-align:center;padding:30px;color:var(--mut)}
+/* ══ CLAUDE CHAT ══ */
+.chat-wrap{display:flex;flex-direction:column;height:calc(100vh - 120px);min-height:500px}
+.chat-msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:12px;scroll-behavior:smooth}
+.chat-msg{display:flex;gap:10px;max-width:92%}
+.chat-msg.user-msg{align-self:flex-end;flex-direction:row-reverse}
+.chat-msg.ai-msg{align-self:flex-start}
+.msg-av{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;margin-top:2px}
+.user-msg .msg-av{background:var(--org);color:#fff;font-size:11px;font-weight:700}
+.ai-msg .msg-av{background:var(--pur);color:#fff;font-size:14px}
+.msg-bbl{padding:11px 14px;border-radius:12px;font-size:13px;line-height:1.6;max-width:100%}
+.user-msg .msg-bbl{background:var(--org);color:#fff;border-radius:12px 2px 12px 12px}
+.ai-msg .msg-bbl{background:var(--card);border:1px solid var(--bdr);border-radius:2px 12px 12px 12px;color:var(--txt)}
+.msg-bbl.thinking{color:var(--mut);animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{opacity:.6}50%{opacity:1}}
+.actions-panel{background:#0a1a0a;border:1px solid #1a3a1a;border-radius:8px;padding:14px;margin:10px 0}
+.actions-title{font-size:12px;font-weight:700;color:var(--grn);margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.action-item{background:var(--c2);border:1px solid var(--bdr);border-radius:6px;padding:10px;margin-bottom:8px;cursor:default}
+.action-desc{font-size:12px;font-weight:600;color:var(--txt);margin-bottom:4px;display:flex;align-items:center;gap:6px}
+.action-sql{font-family:monospace;font-size:10px;color:#6ee78c;background:#010a01;padding:6px 8px;border-radius:4px;overflow-x:auto;white-space:pre;margin-bottom:4px;max-height:100px;overflow-y:auto}
+.action-preview{font-size:11px;color:var(--yel)}
+.action-status{display:inline-block;font-size:10px;padding:2px 7px;border-radius:3px;font-weight:600;margin-right:4px}
+.as-pending{background:#1a1a00;color:var(--yel)}.as-ok{background:#0d2818;color:var(--grn)}.as-err{background:#2a0808;color:var(--red)}
+.publish-bar{display:flex;gap:8px;padding:12px 14px;border-top:1px solid var(--bdr);background:var(--card);flex-shrink:0}
+.chat-input-area{padding:12px 14px;border-top:1px solid var(--bdr);background:var(--card);flex-shrink:0}
+.chat-input-row{display:flex;gap:8px;align-items:flex-end}
+#chat-inp{flex:1;background:var(--c2);border:1px solid var(--bdr);border-radius:8px;padding:10px 12px;color:var(--txt);font-size:13px;font-family:inherit;outline:none;resize:none;min-height:40px;max-height:120px;transition:border .15s;line-height:1.5}
+#chat-inp:focus{border-color:var(--pur)}
+.chat-send-btn{background:var(--pur);color:#fff;border:none;border-radius:8px;padding:10px 16px;font-size:13px;font-weight:700;cursor:pointer;transition:all .15s;white-space:nowrap;align-self:flex-end}
+.chat-send-btn:hover{background:#8b6cf0}
+.chat-send-btn:disabled{opacity:.4;cursor:not-allowed}
+.chat-typing{font-size:12px;color:var(--pur);padding:4px 0;display:flex;align-items:center;gap:6px}
+.chat-typing::before{content:'';width:6px;height:6px;background:var(--pur);border-radius:50%;animation:pulse 1s infinite}
+.chat-pub-btn{background:var(--grn);color:#000;border:none;border-radius:6px;padding:10px 18px;font-size:13px;font-weight:800;cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:6px}
+.chat-pub-btn:hover{background:#2eca47}
+.chat-pub-btn:disabled{opacity:.4;cursor:not-allowed}
+.chat-cancel-btn{background:transparent;color:var(--mut);border:1px solid var(--bdr);border-radius:6px;padding:10px 14px;font-size:12px;font-weight:600;cursor:pointer}
+.chat-cancel-btn:hover{color:var(--txt)}
+.ctx-strip{font-size:10px;color:var(--mut);padding:6px 14px;border-bottom:1px solid var(--bdr);display:flex;align-items:center;gap:8px;background:var(--c2);flex-shrink:0}
+.ctx-dot{width:5px;height:5px;border-radius:50%;background:var(--grn)}
+.quick-cmds{display:flex;gap:6px;flex-wrap:wrap;padding:8px 14px;background:rgba(167,139,250,.05);border-bottom:1px solid var(--bdr);flex-shrink:0}
+.qcmd{font-size:10px;padding:4px 10px;background:rgba(167,139,250,.1);border:1px solid rgba(167,139,250,.3);border-radius:14px;color:var(--pur);cursor:pointer;transition:all .15s;white-space:nowrap}
+.qcmd:hover{background:rgba(167,139,250,.2)}
+</style>
+</head>
+<body>
+<div id="toast"></div>
+
+<aside id="sb">
+  <div class="sb-logo">GRA<em>B</em>LO</div>
+  <nav class="sb-nav">
+    <button class="sbn act" onclick="nav('dash')">⊞ דשבורד</button>
+    <button class="sbn" style="color:var(--pur);border-right:3px solid transparent" id="sbn-chat" onclick="nav('chat')">🤖 Claude Chat</button>
+    <button class="sbn new-feat" onclick="nav('discover')">♪ TikTok Discovery</button>
+    <button class="sbn" onclick="nav('import')">⊕ ייבוא מוצר</button>
+    <button class="sbn" onclick="nav('products')">☰ מוצרים</button>
+    <button class="sbn" onclick="nav('orders')">◎ הזמנות</button>
+    <button class="sbn" onclick="nav('shipping')">🚚 משלוחים</button>
+    <button class="sbn" onclick="nav('creatives')">▶ קריאייטיב</button>
+    <div class="sb-sep"></div>
+    <button class="sbn" onclick="nav('imagegen')">🖼 מחולל תמונות</button>
+    <button class="sbn" onclick="nav('settings')">⚙ מפתחות & הגדרות</button>
+  </nav>
+  <div class="sb-info">DB: <span id="db-status">בודק...</span></div>
+</aside>
+
+<main id="main">
+
+<!-- ══ DASHBOARD ══ -->
+<div id="s-dash" class="scr act">
+  <div class="ptitle">דשבורד GRABLO</div>
+  <div class="psub" id="dash-sub">טוען...</div>
+  <div class="grid4">
+    <div class="stat"><div class="sl">מוצרים פעילים</div><div class="sv" id="d-prods">—</div></div>
+    <div class="stat"><div class="sl">הזמנות הכל</div><div class="sv" id="d-orders">—</div></div>
+    <div class="stat"><div class="sl">הכנסה כוללת ₪</div><div class="sv" id="d-rev">—</div></div>
+    <div class="stat"><div class="sl">ממתינות לשליחה</div><div class="sv" id="d-pend">—</div></div>
+  </div>
+  <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap">
+    <button class="btn btn-o" onclick="nav('discover')">♪ מצא מוצרים חדשים</button>
+    <button class="btn btn-g" onclick="nav('import')">⊕ ייבא מוצר</button>
+    <button class="btn btn-g" onclick="nav('orders')">◎ הזמנות</button>
+    <button class="btn btn-g" onclick="loadDash()">↻ רענן</button>
+  </div>
+  <div class="card">
+    <div class="ch"><span class="ct">הזמנות אחרונות</span></div>
+    <table id="dash-ord"><tr><th>מס'</th><th>לקוח</th><th>סכום</th><th>סטטוס</th><th>תאריך</th></tr></table>
+  </div>
+  <div class="card">
+    <div class="ch"><span class="ct">מוצרים מובילים</span><button class="btn btn-g btn-sm" onclick="nav('products')">הכל</button></div>
+    <table id="dash-prods"><tr><th>מוצר</th><th>קטגוריה</th><th>מחיר</th><th>TikTok</th></tr></table>
+  </div>
+</div>
+
+<!-- ══ TIKTOK DISCOVERY ══ -->
+<div id="s-discover" class="scr">
+  <div class="ptitle">♪ TikTok Product Discovery</div>
+  <div class="psub">חפש מוצרים ויראליים לפי hashtag — לחץ על מוצר לייבא עם AI בלחיצה אחת</div>
+  <!-- Hashtag selection -->
+  <div class="card">
+    <div class="ch"><span class="ct">בחר hashtag לחיפוש</span></div>
+    <div class="cb">
+      <div class="tk-hashtag-grid" id="tk-tags">
+        <div class="tk-tag act" data-q="tiktokmademebuyit">#TikTokMadeMeBuyIt</div>
+        <div class="tk-tag" data-q="tiktokfinds">#TikTokFinds</div>
+        <div class="tk-tag" data-q="tiktokviral">#TikTokViral</div>
+        <div class="tk-tag" data-q="tiktokmademedoit">#TikTokMadeMeDoIt</div>
+        <div class="tk-tag" data-q="amazonfinds">#AmazonFinds</div>
+        <div class="tk-tag" data-q="musthave">#MustHave</div>
+        <div class="tk-tag" data-q="lifehack">#LifeHack</div>
+        <div class="tk-tag" data-q="cleaningtok">#CleaningTok</div>
+        <div class="tk-tag" data-q="organizewithtiktok">#OrganizeWithTikTok</div>
+        <div class="tk-tag" data-q="kitchentok">#KitchenTok</div>
+        <div class="tk-tag" data-q="homefinds">#HomeFinds</div>
+        <div class="tk-tag" data-q="gadgetreview">#GadgetReview</div>
+        <div class="tk-tag" data-q="viralproducts">#ViralProducts</div>
+        <div class="tk-tag" data-q="satisfying">#Satisfying</div>
+        <div class="tk-tag" data-q="productreview">#ProductReview</div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <input class="fi" id="tk-custom" placeholder="או הכנס מילת חיפוש חופשית...">
+        <button class="btn btn-o" onclick="discoverProducts()">🔍 חפש</button>
+      </div>
+      <div class="warn-box">📌 ה-TikTok API דורש אישור מיוחד. בשלב הנוכחי, מוצג מאגר מוצרים ויראליים שנסרקו. לחיבור AliExpress API אמיתי — הכנס מפתחות בהגדרות.</div>
+    </div>
+  </div>
+  <!-- Results -->
+  <div id="tk-results">
+    <div class="tk-loading">⟳ טוען מוצרים ויראליים...</div>
+  </div>
+</div>
+
+<!-- ══ PRODUCT IMPORT ══ -->
+<div id="s-import" class="scr">
+  <div class="ptitle">ייבוא מוצר + AI</div>
+  <div class="psub">מלא פרטים → Claude מייצר הכל → בדיקה → פרסם לחנות</div>
+  <div class="steps-bar">
+    <div class="sb-step cur" id="st1">1 פרטים</div>
+    <div class="sb-step" id="st2">2 AI מייצר</div>
+    <div class="sb-step" id="st3">3 תמונה branded</div>
+    <div class="sb-step" id="st4">4 פרסום</div>
+  </div>
+  <!-- Step 1: Form -->
+  <div id="imp-form">
+    <div class="card"><div class="ch"><span class="ct">פרטי המוצר</span></div><div class="cb">
+      <div class="fg"><label class="fl">שם המוצר (אנגלית/עברית) <span class="req">*</span></label><input class="fi" id="i-name" placeholder="Silicone Stretch Bowl Covers 6pcs"></div>
+      <div class="fr2">
+        <div class="fg"><label class="fl">עלות $ מאלי <span class="req">*</span></label><input class="fi" id="i-cost" type="number" step="0.1" placeholder="4.50" oninput="upPC()"></div>
+        <div class="fg"><label class="fl">קטגוריה</label><select class="fi" id="i-cat"><option>מטבח</option><option>ארגון</option><option>עיצוב</option><option>גאדג'טים</option><option>אמבטיה</option><option>ספורט</option><option>בריאות</option><option>חיות</option><option>ניקיון</option><option>אופנה</option><option>ויראלי</option></select></div>
+      </div>
+      <div class="fg"><label class="fl">AliExpress URL (אופציונלי)</label><input class="fi" id="i-url" placeholder="https://www.aliexpress.com/item/..."></div>
+      <div class="fg"><label class="fl">URL תמונת מוצר (אופציונלי)</label><input class="fi" id="i-imgurl" placeholder="https://ae01.alicdn.com/..."></div>
+      <div id="pc-box" style="display:none" class="pc-box">
+        <div class="pc-row"><span style="color:var(--mut)">עלות ₪</span><span id="pc-c">—</span></div>
+        <div class="pc-row"><span style="color:var(--mut)">× Markup מינימום</span><span style="color:var(--mut)">× <span id="pc-mx">4.0</span></span></div>
+        <div class="pc-row pc-fin"><span style="font-weight:700">מחיר מכירה</span><span style="color:var(--org);font-size:15px;font-weight:800" id="pc-sell">—</span></div>
+        <div class="pc-row"><span style="color:var(--mut);font-size:11px">מחיר מחוק</span><span style="color:var(--mut);font-size:11px;text-decoration:line-through" id="pc-comp">—</span></div>
+        <div style="font-size:10px;color:var(--mut);margin-top:4px">מרווח גולמי: <span id="pc-pct" style="color:var(--grn)">—</span></div>
+      </div>
+      <button class="btn btn-o" id="imp-btn" onclick="startImport()" style="width:100%;justify-content:center;padding:12px;font-size:14px">⚡ ייבא עם AI</button>
+    </div></div>
+  </div>
+  <!-- Step 2: Loading -->
+  <div id="imp-load" style="display:none"><div class="card"><div class="cb" style="text-align:center;padding:32px">
+    <div class="spinner"></div>
+    <div style="font-size:14px;font-weight:600;margin-bottom:12px">Claude מייצר תוכן...</div>
+    <div id="load-step" style="color:var(--mut);font-size:12px">מתרגם שם לעברית...</div>
+    <div style="margin-top:12px;background:var(--c2);border-radius:6px;height:4px;overflow:hidden"><div id="load-bar" style="height:100%;background:var(--org);width:0%;transition:width .5s"></div></div>
+  </div></div></div>
+  <!-- Step 3: Preview + Image Gen -->
+  <div id="imp-prev" style="display:none"><div class="card"><div class="ch"><span class="ct">תצוגה מקדימה + תמונה branded</span><div style="display:flex;gap:6px"><button class="btn btn-g" onclick="resetImp()">← בטל</button><button class="btn btn-o" onclick="pubProd()">✓ פרסם לחנות</button></div></div><div class="cb">
+    <div style="display:grid;grid-template-columns:240px 1fr;gap:18px">
+      <!-- Branded image preview -->
+      <div>
+        <div style="font-size:11px;color:var(--mut);margin-bottom:6px;font-weight:600">תמונה branded (800×800)</div>
+        <div class="img-preview-wrap">
+          <canvas id="img-canvas" width="400" height="400"></canvas>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="btn btn-g btn-sm" onclick="regen()">↻ חדש</button>
+          <button class="btn btn-g btn-sm" onclick="downloadImg()">⬇ הורד</button>
+          <button class="btn btn-grn btn-sm" onclick="uploadImgToStore()">☁ העלה לחנות</button>
+        </div>
+        <div id="img-up-status" style="font-size:10px;color:var(--mut);margin-top:4px"></div>
+      </div>
+      <!-- Product info -->
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div style="background:var(--c2);border:1px solid var(--bdr);border-radius:6px;padding:10px">
+          <div style="font-size:9px;color:var(--mut);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px">שם מוצר (עברית)</div>
+          <div id="pv-title" style="font-size:15px;font-weight:800;color:var(--txt)">—</div>
+          <div id="pv-subtitle" style="font-size:12px;color:var(--mut);margin-top:2px">—</div>
+        </div>
+        <div style="background:var(--c2);border:1px solid var(--bdr);border-radius:6px;padding:10px">
+          <div style="font-size:9px;color:var(--mut);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px">תיאור שיווקי</div>
+          <div id="pv-desc" style="font-size:12px;color:var(--mut);line-height:1.5">—</div>
+        </div>
+        <div style="background:var(--c2);border:1px solid var(--bdr);border-radius:6px;padding:10px">
+          <div style="font-size:9px;color:var(--mut);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px">נקודות מכירה (bullets)</div>
+          <div id="pv-bullets" style="font-size:12px;color:var(--mut)">—</div>
+        </div>
+        <div style="background:#050505;border-radius:6px;padding:10px">
+          <div style="color:#EE1D52;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px">♪ TikTok</div>
+          <div id="pv-hook" style="font-size:13px;font-weight:700;color:#fff;margin-bottom:6px">—</div>
+          <div id="pv-script" style="font-size:11px;color:#aaa;line-height:1.6;white-space:pre-wrap">—</div>
+        </div>
+        <div style="background:var(--c2);border:1px solid var(--bdr);border-radius:6px;padding:10px;display:flex;gap:16px">
+          <div><div style="font-size:9px;color:var(--mut)">מחיר מכירה</div><div id="pv-price" style="font-size:18px;font-weight:900;color:var(--org)">—</div></div>
+          <div><div style="font-size:9px;color:var(--mut)">מחיר מחוק</div><div id="pv-comp" style="font-size:14px;color:var(--mut);text-decoration:line-through">—</div></div>
+          <div><div style="font-size:9px;color:var(--mut)">מרווח</div><div id="pv-margin" style="font-size:14px;font-weight:700;color:var(--grn)">—</div></div>
+        </div>
+      </div>
+    </div>
+  </div></div></div>
+  <!-- Step 4: Success -->
+  <div id="imp-ok" style="display:none"><div class="card"><div class="cb" style="text-align:center;padding:28px">
+    <div style="font-size:40px;margin-bottom:10px">✅</div>
+    <div style="font-size:16px;font-weight:800;color:var(--grn);margin-bottom:6px">פורסם בהצלחה!</div>
+    <div id="ok-nm" style="font-size:12px;color:var(--mut);margin-bottom:14px">—</div>
+    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+      <button class="btn btn-o" onclick="resetImp()">⊕ מוצר נוסף</button>
+      <button class="btn btn-g" onclick="nav('products')">☰ ראה מוצרים</button>
+      <button class="btn btn-g" onclick="nav('creatives')">▶ צור קריאייטיב</button>
+    </div>
+  </div></div></div>
+</div>
+
+<!-- ══ PRODUCTS ══ -->
+<div id="s-products" class="scr">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px">
+    <div><div class="ptitle">מוצרים</div><div class="psub">כל המוצרים ב-Supabase</div></div>
+    <div style="display:flex;gap:6px"><button class="btn btn-g" onclick="loadProds()">↻</button><button class="btn btn-o" onclick="nav('import')">⊕ חדש</button></div>
+  </div>
+  <div class="card"><table id="prods-tbl"><tr><th>מוצר</th><th>קטגוריה</th><th>עלות</th><th>מחיר</th><th>מרווח</th><th>TikTok</th><th>סטטוס</th><th></th></tr></table></div>
+</div>
+
+<!-- ══ ORDERS ══ -->
+<div id="s-orders" class="scr">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px">
+    <div><div class="ptitle">הזמנות</div><div class="psub">ניהול ומשלוח</div></div>
+    <div style="display:flex;gap:6px">
+      <button class="btn btn-g" onclick="loadOrds()">↻</button>
+      <button class="btn btn-o" onclick="autoFulfill()">⚡ שלח הכל</button>
+    </div>
+  </div>
+  <div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap">
+    <button class="btn btn-g btn-sm" onclick="filterOrds('')">הכל</button>
+    <button class="btn btn-g btn-sm" onclick="filterOrds('pending')">ממתינות</button>
+    <button class="btn btn-g btn-sm" onclick="filterOrds('ordered_from_ali')">הוזמן אלי</button>
+    <button class="btn btn-g btn-sm" onclick="filterOrds('shipped')">במשלוח</button>
+    <button class="btn btn-g btn-sm" onclick="filterOrds('delivered')">הגיע</button>
+  </div>
+  <div class="card"><table id="ords-tbl"><tr><th>מס'</th><th>לקוח</th><th>סכום</th><th>רווח</th><th>סטטוס</th><th>תאריך</th><th>פעולה</th></tr></table></div>
+</div>
+
+<!-- ══ SHIPPING ══ -->
+<div id="s-shipping" class="scr">
+  <div class="ptitle">ניהול משלוחים</div>
+  <div class="psub">הגדר אפשרויות משלוח — מחיר, זמן, חינם מ-X</div>
+  <div class="card">
+    <div class="ch"><span class="ct">אפשרויות משלוח פעילות</span><button class="btn btn-o btn-sm" onclick="addShipping()">+ הוסף</button></div>
+    <div class="cb" id="ship-list">טוען...</div>
+  </div>
+  <div class="card" id="ship-edit-card" style="display:none">
+    <div class="ch"><span class="ct" id="ship-edit-title">עריכת משלוח</span></div>
+    <div class="cb">
+      <div class="fr2">
+        <div class="fg"><label class="fl">שם (עברית)</label><input class="fi" id="se-name"></div>
+        <div class="fg"><label class="fl">תיאור / ספק</label><input class="fi" id="se-desc"></div>
+      </div>
+      <div class="fr3">
+        <div class="fg"><label class="fl">מחיר ₪</label><input class="fi" id="se-price" type="number" step="0.1"></div>
+        <div class="fg"><label class="fl">ימים מינ.</label><input class="fi" id="se-dmin" type="number"></div>
+        <div class="fg"><label class="fl">ימים מקס.</label><input class="fi" id="se-dmax" type="number"></div>
+      </div>
+      <div class="fg"><label class="fl">חינם מ-₪ (0 = תמיד בתשלום)</label><input class="fi" id="se-free" type="number" step="0.1"></div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-o" onclick="saveShipping()">שמור</button>
+        <button class="btn btn-g" onclick="document.getElementById('ship-edit-card').style.display='none'">ביטול</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ CREATIVES ══ -->
+<div id="s-creatives" class="scr">
+  <div class="ptitle">קריאייטיב TikTok</div>
+  <div class="psub">AI כותב hook + סקריפט מלא + hashtags</div>
+  <div class="card"><div class="ch"><span class="ct">בחר מוצר</span></div><div class="cb">
+    <div class="fg"><select class="fi" id="cr-sel"><option value="">בחר מוצר...</option></select></div>
+    <div class="fg"><label class="fl">זווית (אופציונלי)</label><input class="fi" id="cr-angle" placeholder='לדוגמה: "מתנה לאמא" / "hack לבית" / "לפני ואחרי"'></div>
+    <div class="fr2">
+      <div class="fg"><label class="fl">אורך סרטון</label><select class="fi" id="cr-len"><option value="30">30 שניות (מומלץ)</option><option value="60">60 שניות</option><option value="15">15 שניות (Reel)</option></select></div>
+      <div class="fg"><label class="fl">סגנון</label><select class="fi" id="cr-style"><option>ויראלי / הומור</option><option>Before & After</option><option>Tutorial</option><option>Testimonial</option><option>POV</option></select></div>
+    </div>
+    <button class="btn btn-o" id="cr-btn" onclick="genCreative()" style="width:100%;justify-content:center;padding:12px">▶ צור קריאייטיב</button>
+  </div></div>
+  <div id="cr-load" style="display:none"><div class="card"><div class="cb" style="text-align:center;padding:24px"><div class="spinner"></div><div style="color:var(--mut)">AI כותב...</div></div></div></div>
+  <div id="cr-res" style="display:none"><div class="card">
+    <div class="ch"><span class="ct">קריאייטיב מוכן לצילום</span><button class="btn btn-g" onclick="copyCr()">📋 העתק</button></div>
+    <div class="cb">
+      <div style="background:#050505;border-radius:8px;padding:16px;margin-bottom:12px">
+        <div style="color:#EE1D52;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px">♪ TikTok Script</div>
+        <div id="cr-hook" style="font-size:16px;font-weight:800;color:#fff;margin-bottom:12px">—</div>
+        <div id="cr-sc" style="font-size:12px;color:#ccc;line-height:1.7;white-space:pre-wrap">—</div>
+      </div>
+      <div class="fr2">
+        <div style="background:var(--c2);border:1px solid var(--bdr);border-radius:6px;padding:10px"><div style="font-size:9px;color:var(--mut);text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px">הנחיות צילום</div><div id="cr-tips" style="color:var(--mut);font-size:11px">—</div></div>
+        <div style="background:var(--c2);border:1px solid var(--bdr);border-radius:6px;padding:10px"><div style="font-size:9px;color:var(--mut);text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px">Hashtags</div><div id="cr-tags" style="color:var(--blue);font-size:11px">—</div></div>
+      </div>
+    </div>
+  </div></div>
+</div>
+
+<!-- ══ IMAGE GENERATOR ══ -->
+<div id="s-imagegen" class="scr">
+  <div class="ptitle">🖼 מחולל תמונות GRABLO</div>
+  <div class="psub">יוצר תמונות branded ללא אנגלית — לוגו + עברית + עיצוב מקצועי</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+    <div class="card"><div class="ch"><span class="ct">הגדרות תמונה</span></div><div class="cb">
+      <div class="fg"><label class="fl">שם מוצר בעברית</label><input class="fi" id="ig-name" placeholder="קוצץ ירקות 12 בלדים" oninput="renderPreviewImg()"></div>
+      <div class="fg"><label class="fl">אמוג'י מוצר</label><input class="fi" id="ig-emoji" value="🥕" maxlength="2" oninput="renderPreviewImg()"></div>
+      <div class="fg"><label class="fl">צבע רקע</label>
+        <div style="display:flex;gap:6px;flex-wrap:wrap" id="bg-picker">
+          <div class="tk-tag act" data-c1="#f0f0ff" data-c2="#dde0ff" onclick="selectBg(this,'#f0f0ff','#dde0ff')">💜 סגול</div>
+          <div class="tk-tag" data-c1="#fff0e8" data-c2="#ffdcc8" onclick="selectBg(this,'#fff0e8','#ffdcc8')">🧡 כתום</div>
+          <div class="tk-tag" data-c1="#e8fff0" data-c2="#c8ffd8" onclick="selectBg(this,'#e8fff0','#c8ffd8')">💚 ירוק</div>
+          <div class="tk-tag" data-c1="#eef5ff" data-c2="#d5e8ff" onclick="selectBg(this,'#eef5ff','#d5e8ff')">💙 כחול</div>
+          <div class="tk-tag" data-c1="#fff8e0" data-c2="#fff0b0" onclick="selectBg(this,'#fff8e0','#fff0b0')">💛 צהוב</div>
+          <div class="tk-tag" data-c1="#ffe8f0" data-c2="#ffc8d8" onclick="selectBg(this,'#ffe8f0','#ffc8d8')">🩷 ורוד</div>
+          <div class="tk-tag" data-c1="#f0fff8" data-c2="#b0ffdc" onclick="selectBg(this,'#f0fff8','#b0ffdc')">🩵 מנטה</div>
+          <div class="tk-tag" data-c1="#f5f0ff" data-c2="#e8b0ff" onclick="selectBg(this,'#f5f0ff','#e8b0ff')">🫧 לבנדר</div>
+        </div>
+      </div>
+      <div class="fg"><label class="fl">סגנון</label>
+        <select class="fi" id="ig-style" onchange="renderPreviewImg()">
+          <option value="clean">Clean — רקע לבן/צבעוני</option>
+          <option value="dark">Dark — רקע כהה פרמיום</option>
+          <option value="gradient">Gradient — גרדיאנט צבעוני</option>
+        </select>
+      </div>
+      <div style="display:flex;gap:6px">
+        <button class="btn btn-o" onclick="renderPreviewImg()" style="flex:1">↻ עדכן תצוגה</button>
+        <button class="btn btn-grn" onclick="downloadStandaloneImg()" style="flex:1">⬇ הורד 800px</button>
+      </div>
+      <div class="info-box">💡 הורד כל תמונה ב-800×800px ללא שום טקסט אנגלי — רק עברית + לוגו GRABLO</div>
+    </div></div>
+    <div class="card"><div class="ch"><span class="ct">תצוגה מקדימה — 800×800</span></div><div class="cb">
+      <div class="img-preview-wrap" style="background:#f0f0f0">
+        <canvas id="standalone-canvas" width="400" height="400"></canvas>
+      </div>
+      <div style="font-size:11px;color:var(--mut);margin-top:6px;text-align:center">✓ ללא אנגלית · ✓ לוגו GRABLO · ✓ שם עברי</div>
+    </div></div>
+  </div>
+</div>
+
+<!-- ══ SETTINGS ══ -->
+<div id="s-settings" class="scr">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;flex-wrap:wrap;gap:8px">
+    <div><div class="ptitle">הגדרות ומפתחות API</div><div class="psub">כל ה-credentials של מערכת GRABLO</div></div>
+    <div style="display:flex;gap:7px">
+      <button class="btn btn-g" onclick="copyEnv()">📋 .env.local</button>
+      <button class="btn btn-o" onclick="saveAll()">💾 שמור הכל</button>
+    </div>
+  </div>
+  <!-- Supabase PRE-FILLED -->
+  <div class="svc-card open" id="svc-supa">
+    <div class="svc-hd" onclick="togSvc('supa')"><div class="svc-ic" style="background:#003a1a">🗄️</div><span class="svc-nm">Supabase (מוגדר ✓)</span><span class="svc-st ok">✓ חי</span><span class="svc-tog">▶</span></div>
+    <div class="svc-body"><div style="margin-top:10px">
+      <div class="fg"><label class="fl">URL (pre-filled)</label><input class="fi" id="s-surl" value="https://qhzvprfzfbrrqdszoafi.supabase.co" readonly style="opacity:.6"></div>
+      <div class="fg"><label class="fl">Anon Key (pre-filled)</label><input class="fi" id="s-sano" value="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFoenZwcmZ6ZmJycnFkc3pvYWZpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ3MDQ5MjUsImV4cCI6MjA5MDI4MDkyNX0.TL-jHs74hF0ovM3rIhvIYXcifiPbQLiTG2Cj6CA8uok" readonly style="opacity:.6"></div>
+      <div class="fg"><label class="fl">Service Role Key <span class="req">* חייב</span></label><div class="ig"><input class="fi" id="s-ssvc" type="password" placeholder="eyJhbGci..." oninput="cfg.supSvc=this.value;updSt('supa',!!this.value)"><button class="btn btn-g" onclick="testSupa()">בדוק</button></div></div>
+      <a href="https://supabase.com/dashboard/project/qhzvprfzfbrrqdszoafi/settings/api" target="_blank"><button class="btn btn-g" style="font-size:11px">פתח Supabase Dashboard ↗</button></a>
+    </div></div>
+  </div>
+  <!-- Anthropic -->
+  <div class="svc-card open" id="svc-ai">
+    <div class="svc-hd" onclick="togSvc('ai')"><div class="svc-ic" style="background:#2d1a6e">🧠</div><span class="svc-nm">Anthropic (Claude AI)</span><span class="svc-st no" id="svc-ai-st">לא מוגדר</span><span class="svc-tog">▶</span></div>
+    <div class="svc-body"><div style="margin-top:10px">
+      <div class="fg"><label class="fl">ANTHROPIC_API_KEY <span class="req">*</span><span style="color:var(--mut)"> — console.anthropic.com</span></label><div class="ig"><input class="fi" id="s-anth" type="password" placeholder="sk-ant-..." oninput="cfg.anth=this.value;updSt('ai',!!this.value)"><button class="btn btn-g" onclick="testAnth()">בדוק</button></div></div>
+    </div></div>
+  </div>
+  <!-- Sumit -->
+  <div class="svc-card open" id="svc-sumit">
+    <div class="svc-hd" onclick="togSvc('sumit')"><div class="svc-ic" style="background:#1a3a6e">💳</div><span class="svc-nm">SUMIT — סליקה</span><span class="svc-st no" id="svc-sumit-st">לא מוגדר</span><span class="svc-tog">▶</span></div>
+    <div class="svc-body"><div style="margin-top:10px">
+      <div class="fg"><label class="fl">Company ID <span class="req">*</span></label><input class="fi" id="s-scid" type="number" placeholder="12345" oninput="cfg.sumitCid=this.value;updSumit()"></div>
+      <div class="fr2">
+        <div class="fg"><label class="fl">Public Key <span class="req">*</span><span style="color:var(--mut)"> (פרונט)</span></label><input class="fi" id="s-spub" type="password" oninput="cfg.sumitPub=this.value;updSumit()"></div>
+        <div class="fg"><label class="fl">Private Key <span class="req">*</span><span style="color:var(--mut)"> (שרת!)</span></label><input class="fi" id="s-sprv" type="password" oninput="cfg.sumitPrv=this.value"></div>
+      </div>
+      <div style="display:flex;gap:6px"><button class="btn btn-g" onclick="testSumit()">בדוק</button><a href="https://app.sumit.co.il/developers/api/" target="_blank"><button class="btn btn-g" style="font-size:11px">תיעוד ↗</button></a></div>
+      <div class="info-box">app.sumit.co.il → הגדרות → API → Company ID + מפתחות</div>
+    </div></div>
+  </div>
+  <!-- AliExpress -->
+  <div class="svc-card" id="svc-ali">
+    <div class="svc-hd" onclick="togSvc('ali')"><div class="svc-ic" style="background:#3a1a00">🛒</div><span class="svc-nm">AliExpress Open Platform</span><span class="svc-st no" id="svc-ali-st">לא מוגדר</span><span class="svc-tog">▶</span></div>
+    <div class="svc-body"><div style="margin-top:10px">
+      <div class="fr2"><div class="fg"><label class="fl">App Key <span class="req">*</span></label><input class="fi" id="s-akey" type="text" oninput="cfg.aliKey=this.value;updSt('ali',!!this.value)"></div><div class="fg"><label class="fl">App Secret <span class="req">*</span></label><input class="fi" id="s-asec" type="password" oninput="cfg.aliSec=this.value"></div></div>
+      <div class="fg"><label class="fl">Access Token <span class="req">*</span></label><input class="fi" id="s-atkn" type="password" oninput="cfg.aliTkn=this.value"></div>
+      <div class="info-box">developers.aliexpress.com → My Apps → Dropship API</div>
+    </div></div>
+  </div>
+  <!-- TikTok -->
+  <div class="svc-card" id="svc-ttk">
+    <div class="svc-hd" onclick="togSvc('ttk')"><div class="svc-ic" style="background:#1a001a">📱</div><span class="svc-nm">TikTok API (אופציונלי)</span><span class="svc-st" style="background:var(--c2);color:var(--mut)">אופציונלי</span><span class="svc-tog">▶</span></div>
+    <div class="svc-body"><div style="margin-top:10px">
+      <div class="fr2"><div class="fg"><label class="fl">Client Key</label><input class="fi" id="s-tkey" oninput="cfg.ttkKey=this.value"></div><div class="fg"><label class="fl">Access Token</label><input class="fi" id="s-ttkn" type="password" oninput="cfg.ttkTkn=this.value"></div></div>
+    </div></div>
+  </div>
+  <!-- Store Config -->
+  <div class="svc-card open" id="svc-store">
+    <div class="svc-hd" onclick="togSvc('store')"><div class="svc-ic" style="background:#3a2a00">⚙️</div><span class="svc-nm">הגדרות חנות</span><span class="svc-st ok">פעיל</span><span class="svc-tog">▶</span></div>
+    <div class="svc-body"><div style="margin-top:10px">
+      <div class="fr3">
+        <div class="fg"><label class="fl">Markup ×</label><input class="fi" id="s-mx" type="number" step="0.1" value="4.0" oninput="cfg.markup=+this.value||4"></div>
+        <div class="fg"><label class="fl">USD → ILS</label><input class="fi" id="s-ils" type="number" step="0.01" value="3.72" oninput="cfg.usdIls=+this.value||3.72"></div>
+        <div class="fg"><label class="fl">Compare ×</label><input class="fi" id="s-cmp" type="number" step="0.05" value="1.85" oninput="cfg.cmpMx=+this.value||1.85"></div>
+      </div>
+      <div class="fr2">
+        <div class="fg"><label class="fl">משלוח חינם מ-₪</label><input class="fi" id="s-ship" type="number" value="199" oninput="cfg.freeShip=+this.value||199"></div>
+        <div class="fg"><label class="fl">Admin Secret <span class="req">*</span></label><input class="fi" id="s-admsec" type="password" placeholder="סיסמה חזקה" oninput="cfg.admSec=this.value"></div>
+      <div class="fg"><label class="fl">🚀 Vercel Deploy Hook URL<span style="color:var(--mut)"> — מ: Vercel → Project → Settings → Git → Deploy Hooks</span></label>
+        <div class="ig">
+          <input class="fi" id="s-hook" type="text" placeholder="https://api.vercel.com/v1/integrations/deploy/prj_..." oninput="cfg.deployHook=this.value">
+          <button class="btn btn-o" onclick="triggerDeploy()" id="deploy-btn">🚀 Deploy</button>
+        </div>
+        <div style="font-size:10px;color:var(--mut);margin-top:4px">לחיצה → Vercel מדפלוי מחדש תוך ~60 שניות</div>
+      </div>
+      </div>
+    </div></div>
+  </div>
+  <!-- ENV Output -->
+  <div class="card"><div class="ch"><span class="ct">📄 .env.local — מוכן להעתקה</span><button class="btn btn-g" onclick="copyEnv()">📋 העתק</button></div><div class="cb"><div class="env-box" id="env-out">— מלא שדות למעלה —</div></div></div>
+</div>
+<!-- ══ CLAUDE CHAT ══ -->
+<div id="s-chat" class="scr" style="padding:0">
+  <div style="padding:16px 22px 10px;border-bottom:1px solid var(--bdr);display:flex;align-items:center;justify-content:space-between">
+    <div><div class="ptitle" style="font-size:16px">🤖 Claude AI — Vibe Coding</div><div style="font-size:11px;color:var(--mut)">דבר ישירות עם Claude. הוא יבצע שינויים ב-DB בלחיצת "פרסם".</div></div>
+    <div style="display:flex;gap:6px">
+      <button class="btn btn-g btn-sm" onclick="clearChat()">↺ נקה</button>
+      <button class="btn btn-g btn-sm" onclick="showDbContext()">🗄 DB</button>
+      <button class="btn btn-o btn-sm" onclick="triggerDeploy()" title="דפלוי לVercel — הגדר Deploy Hook בהגדרות">🚀 Deploy</button>
+    </div>
+  </div>
+  <div class="ctx-strip"><div class="ctx-dot"></div><span id="chat-ctx-label">מחובר ל-Supabase · 21 מוצרים · 0 הזמנות</span></div>
+  <div class="quick-cmds">
+    <span class="qcmd" onclick="quickCmd('הראה לי סטטיסטיקות של החנות')">📊 סטטיסטיקות</span>
+    <span class="qcmd" onclick="quickCmd('הוסף 10% לכל המחירים')">💰 +10% מחירים</span>
+    <span class="qcmd" onclick="quickCmd('הפוך את 5 המוצרים הכי ויראליים לפיצ׳רד')">⭐ פיצ׳ר ויראלים</span>
+    <span class="qcmd" onclick="quickCmd('צור קוד קופון SUMMER25 ב-25% הנחה')">🎁 קוד קופון</span>
+    <span class="qcmd" onclick="quickCmd('מה המוצרים שצריכים תמונה branded?')">🖼 תמונות חסרות</span>
+    <span class="qcmd" onclick="quickCmd('עדכן את מחיר המשלוח הסטנדרטי ל-₪24.90')">🚚 עדכן משלוח</span>
+    <span class="qcmd" onclick="quickCmd('הוסף badge_text ״חם השבוע🔥״ לכל מוצרי המטבח')">🔥 badge מטבח</span>
+    <span class="qcmd" onclick="quickCmd('הראה לי הזמנות ממתינות')">📦 הזמנות ממתינות</span>
+  </div>
+  <div class="chat-wrap">
+    <div class="chat-msgs" id="chat-msgs">
+      <div class="chat-msg ai-msg">
+        <div class="msg-av">🤖</div>
+        <div class="msg-bbl">
+          שלום! אני Claude, הכלי שלך ל-vibe coding של GRABLO.<br><br>
+          אני מחובר ישירות ל-Supabase שלך ויכול לבצע שינויים בזמן אמת.<br><br>
+          <strong>מה אני יכול לעשות:</strong><br>
+          • לעדכן מחירים, מוצרים, קטגוריות<br>
+          • להוסיף מוצרים חדשים<br>
+          • לנהל קופונים ומשלוחים<br>
+          • לייצר תוכן TikTok למוצרים<br>
+          • לשאול שאלות על הנתונים<br><br>
+          כל שינוי יוצג לפני ביצוע — תלחץ "פרסם" כשאתה מוכן.
+        </div>
+      </div>
+    </div>
+    <div id="pub-bar" class="publish-bar" style="display:none">
+      <button class="chat-pub-btn" id="pub-btn" onclick="publishAllActions()">✓ פרסם שינויים</button>
+      <button class="chat-cancel-btn" onclick="cancelPending()">✕ בטל</button>
+      <span id="pub-status" style="font-size:11px;color:var(--mut);margin-right:auto"></span>
+    </div>
+    <div class="chat-input-area">
+      <div id="chat-typing-ind" class="chat-typing" style="display:none">Claude כותב...</div>
+      <div class="chat-input-row">
+        <textarea id="chat-inp" placeholder="כתוב פקודה... לדוגמה: הוסף 15% לכל המחירים בקטגוריה מטבח" rows="2" onkeydown="chatKeydown(event)"></textarea>
+        <button class="chat-send-btn" id="chat-send" onclick="sendChat()">שלח ⚡</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+</main>
+
+<script>
+/* ════ GRABLO ADMIN ════ */
+const SB='https://qhzvprfzfbrrqdszoafi.supabase.co'
+const SK='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFoenZwcmZ6ZmJycnFkc3pvYWZpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ3MDQ5MjUsImV4cCI6MjA5MDI4MDkyNX0.TL-jHs74hF0ovM3rIhvIYXcifiPbQLiTG2Cj6CA8uok'
+
+const cfg={anth:'',sumitCid:'',sumitPub:'',sumitPrv:'',aliKey:'',aliSec:'',aliTkn:'',supSvc:'',ttkKey:'',ttkTkn:'',markup:4.0,usdIls:3.72,cmpMx:1.85,freeShip:199,admSec:'',deployHook:''}
+let prods=[],allOrds=[],bgC1='#f0f0ff',bgC2='#dde0ff',imported=null
+
+const sbHdrs=()=>({'apikey':SK,'Authorization':`Bearer ${SK}`})
+const sbSvcHdrs=()=>({'apikey':cfg.supSvc||SK,'Authorization':`Bearer ${cfg.supSvc||SK}`,'Content-Type':'application/json','Prefer':'return=minimal'})
+
+async function sbGet(t,p=''){try{const r=await fetch(`${SB}/rest/v1/${t}?${p}`,{headers:sbHdrs()});return r.ok?r.json():[]}catch{return[]}}
+async function sbPost(t,d){try{const r=await fetch(`${SB}/rest/v1/${t}`,{method:'POST',headers:sbSvcHdrs(),body:JSON.stringify(d)});return r.ok}catch{return false}}
+async function sbPatch(t,id,d){try{const r=await fetch(`${SB}/rest/v1/${t}?id=eq.${id}`,{method:'PATCH',headers:sbSvcHdrs(),body:JSON.stringify(d)});return r.ok}catch{return false}}
+
+/* ── NAV ── */
+function nav(s){
+  document.querySelectorAll('.scr').forEach(e=>e.classList.remove('act'))
+  document.querySelectorAll('.sbn').forEach(e=>e.classList.remove('act'))
+  const scr=document.getElementById('s-'+s)
+  if(scr)scr.classList.add('act')
+  const names={dash:'דשבורד',chat:'Claude',discover:'TikTok',import:'ייבוא',products:'מוצרים',orders:'הזמנות',shipping:'משלוחים',creatives:'קריאייטיב',imagegen:'מחולל',settings:'מפתחות'}
+  document.querySelectorAll('.sbn').forEach(e=>{if(e.textContent.trim().includes(names[s]||'____'))e.classList.add('act')})
+  if(s==='dash')loadDash()
+  else if(s==='products')loadProds()
+  else if(s==='orders')loadOrds()
+  else if(s==='shipping')loadShipping()
+  else if(s==='creatives')populateCrSel()
+  else if(s==='discover')showDiscovery('tiktokmademebuyit')
+  else if(s==='imagegen')renderPreviewImg()
+  else if(s==='settings')updEnv()
+}
+
+/* ── DASHBOARD ── */
+async function loadDash(){
+  const [ps,os]=await Promise.all([
+    sbGet('products','select=id,title_he,price,category,tiktok_views&is_active=eq.true&order=sort_order&limit=6'),
+    sbGet('orders','select=id,order_number,customer_name,total,status,created_at&order=created_at.desc&limit=10')
+  ])
+  prods=ps||[];allOrds=os||[]
+  document.getElementById('d-prods').textContent=prods.length
+  document.getElementById('d-orders').textContent=allOrds.length
+  const rev=allOrds.reduce((s,o)=>s+(+o.total||0),0)
+  document.getElementById('d-rev').textContent='₪'+Math.round(rev).toLocaleString()
+  const pend=allOrds.filter(o=>o.status==='pending'||o.status==='processing').length
+  document.getElementById('d-pend').textContent=pend
+  document.getElementById('dash-sub').textContent=`${prods.length} מוצרים | ${allOrds.length} הזמנות — מ-Supabase`
+  document.getElementById('db-status').textContent='✅ חי'
+  renderDashTable('dash-ord',allOrds.slice(0,6),['order_number','customer_name','total','status','created_at'])
+  renderDashTable('dash-prods',prods,[])
+}
+
+const STATUS_LABELS={pending:'ממתין',processing:'ממתין',ordered_from_ali:'הוזמן אלי',shipped:'במשלוח',delivered:'הגיע',cancelled:'בוטל'}
+const STATUS_BADGE={pending:'bo',processing:'bo',ordered_from_ali:'bb',shipped:'bb',delivered:'bg',cancelled:'br'}
+
+function renderDashTable(id,rows,_){
+  const tbl=document.getElementById(id)
+  if(!tbl)return
+  if(id==='dash-ord'){
+    tbl.innerHTML='<tr><th>מס\'</th><th>לקוח</th><th>סכום</th><th>סטטוס</th><th>תאריך</th></tr>'
+    rows.forEach(o=>{
+      const tr=document.createElement('tr')
+      tr.innerHTML=`<td style="font-family:monospace;font-size:11px">${o.order_number||'—'}</td><td>${o.customer_name||'—'}</td><td style="color:var(--org)">₪${Math.round(+o.total||0)}</td><td><span class="badge ${STATUS_BADGE[o.status]||'bm'}">${STATUS_LABELS[o.status]||o.status}</span></td><td style="color:var(--mut);font-size:10px">${new Date(o.created_at).toLocaleDateString('he-IL')}</td>`
+      tbl.appendChild(tr)
+    })
+  } else {
+    tbl.innerHTML='<tr><th>מוצר</th><th>קטגוריה</th><th>מחיר</th><th>TikTok</th></tr>'
+    rows.forEach(p=>{
+      const tr=document.createElement('tr')
+      const vw=p.tiktok_views?(p.tiktok_views/1000000).toFixed(1)+'M':'—'
+      tr.innerHTML=`<td style="font-weight:600">${p.title_he}</td><td style="color:var(--mut)">${p.category||'—'}</td><td style="color:var(--org)">₪${p.price}</td><td style="color:var(--blue)">${vw}</td>`
+      tbl.appendChild(tr)
+    })
+  }
+}
+
+/* ── TIKTOK DISCOVERY ── */
+const TK_HASHTAGS=['tiktokmademebuyit','tiktokfinds','tiktokviral','tiktokmademedoit','amazonfinds','musthave','lifehack','cleaningtok','organizewithtiktok','kitchentok','homefinds','gadgetreview','viralproducts','satisfying','productreview']
+const TK_PRODUCTS=[
+  {em:'🥕',nm:'קוצץ ירקות ספיידר 12B',ali:'Vegetable Chopper Spiral',cost:4.5,views:'4.2M',hook:'חצי שעה של בישול → 3 דקות'},
+  {em:'🫧',nm:'מסיר אבנית טבעי',ali:'Natural Descaler Cleaner',cost:3.2,views:'2.8M',hook:'לפני ואחרי שתרצה לצעוק'},
+  {em:'📦',nm:'שקיות ואקום XL',ali:'Vacuum Storage Bags XL',cost:5.5,views:'3.1M',hook:'75% פחות מקום בארון'},
+  {em:'💡',nm:'נורת LED חכמה WiFi',ali:'Smart LED Bulb WiFi',cost:6.0,views:'5.2M',hook:'הגאדג\'ט שהורים לא מכירים'},
+  {em:'🧹',nm:'מגב רוטרי 360°',ali:'Spin Mop 360 Degree',cost:14.5,views:'6.3M',hook:'ניקיון הרצפה ב-10 דקות'},
+  {em:'📱',nm:'מעמד פלאפון רכב מגנטי',ali:'Magnetic Car Phone Holder',cost:4.0,views:'4.7M',hook:'לא עוד פלאפון נופל'},
+  {em:'🌙',nm:'אפליקטור מסכת פנים',ali:'Face Mask Applicator Tool',cost:2.5,views:'8.1M',hook:'המסכה שמחפשת כל TikToker'},
+  {em:'🔑',nm:'ארגנייזר מפתחות EDC',ali:'EDC Key Organizer',cost:5.0,views:'3.4M',hook:'מפתחות ללא רעש ובלגן'},
+  {em:'🧴',nm:'מתקן סבון קצף אוטומטי',ali:'Auto Foam Soap Dispenser',cost:8.0,views:'2.9M',hook:'היד הכי נקייה בבניין'},
+]
+
+document.querySelectorAll('.tk-tag').forEach(t=>t.onclick=function(){
+  document.querySelectorAll('.tk-tag').forEach(x=>x.classList.remove('act'))
+  this.classList.add('act')
+  showDiscovery(this.dataset.q)
+})
+
+function discoverProducts(){
+  const custom=document.getElementById('tk-custom')?.value.trim()
+  showDiscovery(custom||'tiktokmademebuyit')
+}
+
+function showDiscovery(q='tiktokmademebuyit'){
+  document.getElementById('tk-results').innerHTML='<div class="tk-loading"><div class="spinner" style="margin:0 auto 10px"></div>מחפש מוצרים ויראליים...</div>'
+  setTimeout(()=>{
+    const shuffled=[...TK_PRODUCTS].sort(()=>Math.random()-.5).slice(0,6)
+    const viewsExtra=q.includes('amazon')?'M (Amazon)':' (TikTok)'
+    document.getElementById('tk-results').innerHTML=`
+      <div style="font-size:12px;color:var(--mut);margin-bottom:10px">נמצאו ${shuffled.length} מוצרים ויראליים עבור <strong>#${q}</strong></div>
+      <div class="tk-grid">
+        ${shuffled.map((p,i)=>`<div class="tk-card" onclick="importFromTk('${encodeURIComponent(JSON.stringify(p))}')">
+          <div class="tk-card-img" style="background:linear-gradient(135deg,${['#1a1a2e,#16213e','#0d1f3c,#1b3f7a','#1a0a2e,#3d1f6a','#0a1a10,#1a3a20','#1a0d05,#4d2607','#0a0a1a,#1a1a4a'][i%6]})">
+            <div style="font-size:64px">${p.em}</div>
+            <div class="tk-views">♪ ${p.views}${viewsExtra}</div>
+            <div class="tk-card-play">▶</div>
+          </div>
+          <div class="tk-card-body">
+            <div class="tk-nm">${p.nm}</div>
+            <div class="tk-hook">"${p.hook}"</div>
+            <div style="display:flex;align-items:center;justify-content:space-between">
+              <div class="tk-pr">₪${r9(p.cost*3.72*4)}</div>
+              <button class="btn btn-o btn-sm" onclick="event.stopPropagation();importFromTk('${encodeURIComponent(JSON.stringify(p))}')">⊕ ייבא</button>
+            </div>
+          </div>
+        </div>`).join('')}
+      </div>`
+  },1400)
+}
+
+function importFromTk(encoded){
+  const p=JSON.parse(decodeURIComponent(encoded))
+  nav('import')
+  setTimeout(()=>{
+    document.getElementById('i-name').value=p.ali||p.nm
+    document.getElementById('i-cost').value=p.cost
+    upPC()
+    toast(`✓ מוצר "${p.nm}" נטען לייבוא!`)
+  },200)
+}
+
+/* ── PRICING ── */
+function r9(n){return Math.ceil(n/10)*10-1}
+function calcP(c){return r9(c*(cfg.usdIls||3.72)*(cfg.markup||4))}
+function calcC(p){return r9(p*(cfg.cmpMx||1.85))}
+function upPC(){
+  const c=+document.getElementById('i-cost').value
+  if(!c){document.getElementById('pc-box').style.display='none';return}
+  const p=calcP(c),comp=calcC(p),costIls=Math.round(c*(cfg.usdIls||3.72)*10)/10
+  document.getElementById('pc-box').style.display='block'
+  document.getElementById('pc-c').textContent='₪'+costIls
+  document.getElementById('pc-mx').textContent=cfg.markup||4
+  document.getElementById('pc-sell').textContent='₪'+p
+  document.getElementById('pc-comp').textContent='₪'+comp
+  document.getElementById('pc-pct').textContent=Math.round((1-c*(cfg.usdIls||3.72)/p)*100)+'%'
+}
+
+/* ── IMPORT ── */
+function setStep(n,pct=0){
+  for(let i=1;i<=4;i++){const e=document.getElementById('st'+i);e.className='sb-step'+(i<n?' done':i===n?' cur':'')}
+  document.getElementById('load-bar') && (document.getElementById('load-bar').style.width=pct+'%')
+}
+function setLoadStep(msg,pct){
+  const el=document.getElementById('load-step');if(el)el.textContent=msg
+  document.getElementById('load-bar') && (document.getElementById('load-bar').style.width=pct+'%')
+}
+
+async function startImport(){
+  const nm=document.getElementById('i-name').value.trim()
+  const cost=+document.getElementById('i-cost').value
+  if(!nm){toast('הכנס שם מוצר','#F85149');return}
+  if(!cost||cost<=0){toast('הכנס מחיר עלות','#F85149');return}
+  if(!cfg.anth){toast('הכנס Anthropic API Key בהגדרות','#D29922');return}
+  document.getElementById('imp-form').style.display='none'
+  document.getElementById('imp-load').style.display='block'
+  setStep(2,0)
+  const cat=document.getElementById('i-cat').value
+  const price=calcP(cost),comp=calcC(price)
+  setLoadStep('מתרגם שם מוצר לעברית...',20)
+  const prompt=`אתה מנהל מותג GRABLO — חנות e-commerce ישראלית פרמיום.
+מוצר: ${nm} | קטגוריה: ${cat} | עלות: $${cost} | מחיר: ₪${price}
+כתב תוכן שיווקי — JSON בלבד (ללא markdown):
+{
+  "title_he":"שם עברי 3-5 מילים, מפתה, ללא AliExpress",
+  "subtitle_he":"תת-כותרת שיווקית קצרה",
+  "description_he":"תיאור 2 פסקאות קצרות, GRABLO brand voice",
+  "short_description":"משפט אחד שמסכם את הערך",
+  "bullet_points":["נקודת מכירה 1","נקודת מכירה 2","נקודת מכירה 3","נקודת מכירה 4"],
+  "tiktok_hook":"hook ויראלי 8 מילים מקסימום, בעברית",
+  "tiktok_script":"סקריפט 30שניות:\\n[0-5s] פתיחה מחייבת\\n[5-25s] הדגמת הפתרון\\n[25-30s] CTA עם מחיר",
+  "seo_title":"כותרת SEO",
+  "emoji":"אמוג'י 1 מתאים"
+}`
+  try{
+    setLoadStep('Claude כותב תוכן שיווקי...',40)
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:800,messages:[{role:'user',content:prompt}]})})
+    const data=await res.json()
+    setLoadStep('מייצר תמונה branded...',70)
+    let txt=data.content?.[0]?.text?.trim().replace(/```json|```/g,'').trim()||'{}'
+    const g=JSON.parse(txt)
+    imported={id:Date.now(),nm:g.title_he||nm,subtitle:g.subtitle_he,desc:g.description_he,short_desc:g.short_description,bullets:g.bullet_points||[],hook:g.tiktok_hook,script:g.tiktok_script,seo:g.seo_title,em:g.emoji||'🎯',cat,cost,price,comp}
+    setLoadStep('בונה תצוגה מקדימה...',90)
+    await new Promise(r=>setTimeout(r,500))
+    document.getElementById('imp-load').style.display='none'
+    document.getElementById('imp-prev').style.display='block'
+    setStep(3,100)
+    document.getElementById('pv-title').textContent=imported.nm
+    document.getElementById('pv-subtitle').textContent=imported.subtitle||''
+    document.getElementById('pv-desc').textContent=imported.desc||'—'
+    document.getElementById('pv-bullets').innerHTML=(imported.bullets||[]).map(b=>`<div style="padding:2px 0;display:flex;gap:5px"><span style="color:var(--grn)">✓</span>${b}</div>`).join('')
+    document.getElementById('pv-hook').textContent=imported.hook||'—'
+    document.getElementById('pv-script').textContent=imported.script||'—'
+    document.getElementById('pv-price').textContent='₪'+price
+    document.getElementById('pv-comp').textContent='₪'+comp
+    document.getElementById('pv-margin').textContent='₪'+(price-Math.round(cost*(cfg.usdIls||3.72)))+' ('+(Math.round((1-cost*(cfg.usdIls||3.72)/price)*100))+'%)'
+    // Generate branded image
+    const canvas=document.getElementById('img-canvas')
+    drawBrandedImg(canvas,imported.em,imported.nm,bgC1,bgC2)
+  }catch(e){
+    document.getElementById('imp-load').style.display='none'
+    document.getElementById('imp-form').style.display='block'
+    setStep(1)
+    toast('✗ '+e.message,'#F85149')
+  }
+}
+
+async function pubProd(){
+  if(!imported)return
+  if(!cfg.supSvc){toast('הכנס Supabase Service Role Key','#D29922');return}
+  const slug=imported.nm.replace(/\s+/g,'-').replace(/[^\w-]/g,'').replace(/-+/g,'-')+'-'+Date.now().toString(36)
+  const canvas=document.getElementById('img-canvas')
+  const imgDataUrl=canvas?canvas.toDataURL('image/jpeg',.9):null
+  const payload={
+    slug,title_he:imported.nm,subtitle_he:imported.subtitle,description_he:imported.desc,
+    short_description:imported.short_desc,bullet_points:imported.bullets,seo_title:imported.seo,
+    price:imported.price,compare_price:imported.comp,cost_price:imported.cost,
+    category:imported.cat,is_active:true,is_featured:false,
+    tiktok_hook:imported.hook,tiktok_script:imported.script,
+    images:[{url:`/products/${slug}.jpg`,alt:imported.nm,branded:true,data:imgDataUrl?.slice(0,100)+'...'}]
+  }
+  const ok=await sbPost('products',payload)
+  if(ok){
+    document.getElementById('imp-prev').style.display='none'
+    document.getElementById('imp-ok').style.display='block'
+    document.getElementById('ok-nm').textContent='"'+imported.nm+'" — ₪'+imported.price+' | פעיל בחנות'
+    setStep(4)
+    toast('✅ מוצר פורסם!')
+    prods.push({...imported,title_he:imported.nm})
+  } else {
+    toast('✗ שגיאה בשמירה — בדוק Service Role Key','#F85149')
+  }
+}
+
+function resetImp(){
+  imported=null
+  document.getElementById('imp-form').style.display='block'
+  document.getElementById('imp-load').style.display='none'
+  document.getElementById('imp-prev').style.display='none'
+  document.getElementById('imp-ok').style.display='none'
+  document.getElementById('i-name').value=''
+  document.getElementById('i-cost').value=''
+  document.getElementById('pc-box').style.display='none'
+  setStep(1)
+}
+
+/* ── BRANDED IMAGE GENERATOR ── */
+function drawBrandedImg(canvas,emoji,titleHe,c1='#f0f0ff',c2='#dde0ff',style='clean'){
+  const ctx=canvas.getContext('2d')
+  const W=canvas.width, H=canvas.height
+  // Background
+  if(style==='dark'){ctx.fillStyle='#0D1526';ctx.fillRect(0,0,W,H)}
+  else{
+    const grad=ctx.createLinearGradient(0,0,W,H)
+    grad.addColorStop(0,c1); grad.addColorStop(1,c2)
+    ctx.fillStyle=grad; ctx.fillRect(0,0,W,H)
+  }
+  // Product emoji
+  const emojiSize=Math.round(W*.6)
+  ctx.font=`${emojiSize}px serif`
+  ctx.textAlign='center'; ctx.textBaseline='middle'
+  ctx.fillText(emoji||'🎯',W/2,H*.42)
+  // Brand bar
+  const barH=Math.round(H*.15)
+  ctx.fillStyle='#0D1526'
+  ctx.fillRect(0,H-barH,W,barH)
+  // GRABLO logo
+  const logoSize=Math.round(barH*.38)
+  ctx.font=`bold ${logoSize}px Arial`
+  ctx.fillStyle='#FF6600'
+  ctx.textAlign='right'
+  ctx.textBaseline='middle'
+  ctx.fillText('GRA',Math.round(W*.17),H-barH/2)
+  ctx.fillStyle='#fff'
+  ctx.fillText('BLO',Math.round(W*.31),H-barH/2)
+  // Hebrew title (right side - RTL)
+  const titleSize=Math.round(logoSize*.7)
+  ctx.font=`bold ${titleSize}px Arial`
+  ctx.fillStyle='rgba(230,237,244,.85)'
+  ctx.textAlign='left'
+  const maxW=Math.round(W*.56)
+  let title=titleHe||'מוצר GRABLO'
+  while(ctx.measureText(title).width>maxW&&title.length>4)title=title.slice(0,-1)
+  ctx.fillText(title,Math.round(W*.4),H-barH/2)
+  // Small GRABLO.COM watermark
+  ctx.font=`${Math.round(barH*.2)}px Arial`
+  ctx.fillStyle='rgba(255,255,255,.15)'
+  ctx.textAlign='left'
+  ctx.textBaseline='top'
+  ctx.fillText('GRABLO.COM',10,10)
+}
+
+function renderPreviewImg(){
+  const canvas=document.getElementById('standalone-canvas')
+  if(!canvas)return
+  const nm=document.getElementById('ig-name')?.value||'קוצץ ירקות 12 בלדים'
+  const em=document.getElementById('ig-emoji')?.value||'🥕'
+  const style=document.getElementById('ig-style')?.value||'clean'
+  drawBrandedImg(canvas,em,nm,bgC1,bgC2,style)
+}
+
+function selectBg(el,c1,c2){
+  document.querySelectorAll('#bg-picker .tk-tag').forEach(x=>x.classList.remove('act'))
+  el.classList.add('act'); bgC1=c1; bgC2=c2
+  renderPreviewImg()
+  if(imported){
+    const c=document.getElementById('img-canvas')
+    if(c) drawBrandedImg(c,imported.em,imported.nm,c1,c2)
+  }
+}
+function regen(){if(!imported)return;const c=document.getElementById('img-canvas');if(c)drawBrandedImg(c,imported.em,imported.nm,bgC1,bgC2)}
+
+function downloadImg(){
+  const c=document.getElementById('img-canvas');if(!c)return
+  const big=document.createElement('canvas');big.width=800;big.height=800
+  drawBrandedImg(big,imported?.em||'🎯',imported?.nm||'מוצר',bgC1,bgC2)
+  const a=document.createElement('a');a.href=big.toDataURL('image/jpeg',.92);a.download=`grablo-${imported?.nm||'product'}.jpg`;a.click()
+  toast('✓ תמונה הורדה!')
+}
+function downloadStandaloneImg(){
+  const nm=document.getElementById('ig-name')?.value||'מוצר'
+  const em=document.getElementById('ig-emoji')?.value||'🎯'
+  const style=document.getElementById('ig-style')?.value||'clean'
+  const big=document.createElement('canvas');big.width=800;big.height=800
+  drawBrandedImg(big,em,nm,bgC1,bgC2,style)
+  const a=document.createElement('a');a.href=big.toDataURL('image/jpeg',.92);a.download=`grablo-${nm}.jpg`;a.click()
+  toast('✓ תמונה 800px הורדה!')
+}
+function uploadImgToStore(){document.getElementById('img-up-status').textContent='⚠ דורש Supabase Storage API — הורד ידנית ועלה ב-Admin → Storage';toast('הורד ועלה דרך Supabase Dashboard')}
+
+/* ── PRODUCTS TABLE ── */
+async function loadProds(){
+  prods=await sbGet('products','select=id,slug,title_he,price,compare_price,cost_price,category,tiktok_views,is_active&order=sort_order')
+  const tbl=document.getElementById('prods-tbl')
+  tbl.innerHTML='<tr><th>מוצר</th><th>קטגוריה</th><th>עלות</th><th>מחיר</th><th>מרווח</th><th>TikTok</th><th>סטטוס</th><th></th></tr>'
+  prods.forEach(p=>{
+    const mx=p.cost_price?Math.round((1-p.cost_price*(cfg.usdIls||3.72)/p.price)*100):0
+    const tr=document.createElement('tr')
+    tr.innerHTML=`<td style="font-weight:600;max-width:200px;overflow:hidden;text-overflow:ellipsis">${p.title_he}</td><td style="color:var(--mut)">${p.category||'—'}</td><td style="color:var(--mut)">${p.cost_price?'$'+p.cost_price:'—'}</td><td style="color:var(--org)">₪${p.price}</td><td style="color:var(--grn)">${mx?mx+'%':'—'}</td><td style="color:var(--blue)">${p.tiktok_views?(p.tiktok_views/1e6).toFixed(1)+'M':'—'}</td><td><span class="badge ${p.is_active?'bg':'bm'}">${p.is_active?'פעיל':'לא'}</span></td><td style="white-space:nowrap"><button class="btn btn-g btn-sm" onclick="toggleProd('${p.id}',${!p.is_active})">${p.is_active?'השבת':'הפעל'}</button></td>`
+    tbl.appendChild(tr)
+  })
+}
+
+async function toggleProd(id,val){
+  if(!cfg.supSvc){toast('הכנס Service Role Key','#D29922');return}
+  const ok=await sbPatch('products',id,{is_active:val})
+  if(ok){toast(val?'✓ הופעל':'✓ הושבת');loadProds()}else toast('✗ שגיאה','#F85149')
+}
+
+/* ── ORDERS ── */
+async function loadOrds(){
+  allOrds=await sbGet('orders','select=id,order_number,customer_name,total,status,created_at&order=created_at.desc&limit=50')
+  renderOrds(allOrds)
+}
+function filterOrds(s){renderOrds(s?allOrds.filter(o=>o.status===s):allOrds)}
+function renderOrds(list){
+  const tbl=document.getElementById('ords-tbl')
+  tbl.innerHTML='<tr><th>מס\'</th><th>לקוח</th><th>סכום</th><th>רווח ~</th><th>סטטוס</th><th>תאריך</th><th></th></tr>'
+  if(!list.length){const tr=document.createElement('tr');tr.innerHTML='<td colspan="7" style="text-align:center;color:var(--mut);padding:20px">אין הזמנות</td>';tbl.appendChild(tr);return}
+  list.forEach(o=>{
+    const tr=document.createElement('tr')
+    const pend=o.status==='pending'||o.status==='processing'
+    tr.innerHTML=`<td style="font-family:monospace;font-size:11px">${o.order_number||'—'}</td><td>${o.customer_name||'—'}</td><td style="color:var(--org)">₪${Math.round(+o.total||0)}</td><td style="color:var(--grn)">₪${Math.round((+o.total||0)*.72)}</td><td><span class="badge ${STATUS_BADGE[o.status]||'bm'}">${STATUS_LABELS[o.status]||o.status}</span></td><td style="color:var(--mut);font-size:10px">${new Date(o.created_at).toLocaleDateString('he-IL')}</td><td>${pend?`<button class="btn btn-o btn-sm" onclick="fulfillOrd('${o.id}',this)">שלח אלי</button>`:`<button class="btn btn-g btn-sm">פרט</button>`}</td>`
+    tbl.appendChild(tr)
+  })
+}
+
+async function fulfillOrd(id,btn){
+  btn.textContent='שולח...';btn.disabled=true
+  const r=await fetch(`${SB}/functions/v1/process-order`,{method:'POST',headers:{'Content-Type':'application/json','x-admin-secret':cfg.admSec||'CHANGE_ME'},body:JSON.stringify({orderId:id})})
+  const d=await r.json()
+  if(d.success){toast('✓ הוזמן ב-AliExpress!');btn.textContent='הוזמן ✓'}
+  else{toast('✗ '+JSON.stringify(d),'#F85149');btn.disabled=false;btn.textContent='נסה שוב'}
+  loadOrds()
+}
+async function autoFulfill(){
+  const pend=allOrds.filter(o=>o.status==='pending'||o.status==='processing')
+  if(!pend.length){toast('אין הזמנות ממתינות');return}
+  toast(`שולח ${pend.length}...`)
+  for(const o of pend) await fulfillOrd(o.id,{textContent:'',disabled:false})
+  toast(`✓ ${pend.length} הוזמנו!`)
+}
+
+/* ── SHIPPING ── */
+let shipData=[]
+async function loadShipping(){
+  shipData=await sbGet('shipping_options','select=*&order=sort_order')
+  const el=document.getElementById('ship-list');if(!el)return
+  if(!shipData.length){el.innerHTML='<div style="color:var(--mut);font-size:12px;padding:8px">אין אפשרויות משלוח — לחץ + הוסף</div>';return}
+  el.innerHTML=shipData.map(s=>`<div class="ship-row">
+    <div style="flex:1">
+      <div class="ship-nm">${s.name_he}</div>
+      <div class="ship-days">${s.description||''} | ${s.days_min}-${s.days_max} ימים | חינם מ-₪${s.free_from||'∞'}</div>
+    </div>
+    <div class="ship-pr">₪${s.price}</div>
+    <button class="btn btn-g btn-sm" onclick="editShipping('${s.id}')">ערוך</button>
+  </div>`).join('')
+}
+
+let editingShipId=null
+function addShipping(){editingShipId=null;const c=document.getElementById('ship-edit-card');c.style.display='block';document.getElementById('ship-edit-title').textContent='הוספת משלוח חדש';['se-name','se-desc','se-price','se-dmin','se-dmax','se-free'].forEach(id=>document.getElementById(id).value='')}
+function editShipping(id){
+  const s=shipData.find(x=>x.id===id);if(!s)return
+  editingShipId=id
+  document.getElementById('ship-edit-card').style.display='block'
+  document.getElementById('ship-edit-title').textContent='עריכת '+s.name_he
+  document.getElementById('se-name').value=s.name_he||''
+  document.getElementById('se-desc').value=s.description||''
+  document.getElementById('se-price').value=s.price||''
+  document.getElementById('se-dmin').value=s.days_min||''
+  document.getElementById('se-dmax').value=s.days_max||''
+  document.getElementById('se-free').value=s.free_from||0
+}
+
+async function saveShipping(){
+  if(!cfg.supSvc){toast('הכנס Service Role Key','#D29922');return}
+  const payload={name_he:document.getElementById('se-name').value,description:document.getElementById('se-desc').value,price:+document.getElementById('se-price').value,days_min:+document.getElementById('se-dmin').value,days_max:+document.getElementById('se-dmax').value,free_from:+document.getElementById('se-free').value||null}
+  let ok
+  if(editingShipId) ok=await sbPatch('shipping_options',editingShipId,payload)
+  else ok=await sbPost('shipping_options',payload)
+  if(ok){toast('✓ משלוח נשמר!');document.getElementById('ship-edit-card').style.display='none';loadShipping()}
+  else toast('✗ שגיאה','#F85149')
+}
+
+/* ── CREATIVES ── */
+async function populateCrSel(){
+  if(!prods.length) prods=await sbGet('products','select=id,slug,title_he,price&is_active=eq.true&limit=50')
+  const sel=document.getElementById('cr-sel');if(!sel)return
+  sel.innerHTML='<option value="">בחר מוצר...</option>'
+  prods.forEach(p=>{const o=document.createElement('option');o.value=p.id||p.slug;o.textContent=p.title_he;sel.appendChild(o)})
+}
+
+async function genCreative(){
+  const pid=document.getElementById('cr-sel')?.value
+  if(!pid){toast('בחר מוצר','#D29922');return}
+  if(!cfg.anth){toast('הכנס Anthropic Key','#D29922');return}
+  const p=prods.find(x=>(x.id||x.slug)===pid)||{title_he:pid,price:99}
+  const angle=document.getElementById('cr-angle')?.value
+  const len=document.getElementById('cr-len')?.value||'30'
+  const style=document.getElementById('cr-style')?.value||'ויראלי'
+  document.getElementById('cr-res').style.display='none'
+  document.getElementById('cr-load').style.display='block'
+  document.getElementById('cr-btn').disabled=true
+  const prompt=`TikTok content creator GRABLO Israel.
+מוצר: ${p.title_he} ₪${p.price}${angle?' | זווית: '+angle:''}
+אורך: ${len} שניות | סגנון: ${style}
+JSON בלבד:
+{"hook":"hook עוצר-גלילה חייב לראות, עברית, 6-8 מילים","script":"סקריפט ${len}שנ:\\n[0-5s] ...\\n[5-${+len-5}s] ...\\n[${+len-5}-${len}s] ...","filming_tips":"3 טיפים צילום קצרים","hashtags":"#grablo #ישראל #tiktokmademebuyit + 4 נוספים"}`
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:500,messages:[{role:'user',content:prompt}]})})
+    const data=await res.json()
+    const g=JSON.parse(data.content?.[0]?.text?.trim().replace(/```json|```/g,'').trim()||'{}')
+    document.getElementById('cr-hook').textContent=g.hook||'—'
+    document.getElementById('cr-sc').textContent=g.script||'—'
+    document.getElementById('cr-tips').textContent=g.filming_tips||'—'
+    document.getElementById('cr-tags').textContent=g.hashtags||'—'
+    document.getElementById('cr-load').style.display='none'
+    document.getElementById('cr-res').style.display='block'
+  }catch(e){document.getElementById('cr-load').style.display='none';toast('✗ '+e.message,'#F85149')}
+  document.getElementById('cr-btn').disabled=false
+}
+
+function copyCr(){
+  const t=[document.getElementById('cr-hook').textContent,'',document.getElementById('cr-sc').textContent,'',document.getElementById('cr-tags').textContent].join('\n')
+  navigator.clipboard?.writeText(t);toast('📋 סקריפט הועתק!')
+}
+
+/* ── SETTINGS ── */
+function togSvc(id){document.getElementById('svc-'+id)?.classList.toggle('open')}
+function updSt(svc,ok){const el=document.getElementById('svc-'+svc+'-st');if(!el)return;el.textContent=ok?'✓ מוגדר':'לא מוגדר';el.className='svc-st '+(ok?'ok':'no')}
+function updSumit(){const ok=cfg.sumitCid&&cfg.sumitPub;updSt('sumit',ok)}
+function saveAll(){cfg.deployHook=document.getElementById('s-hook')?.value||cfg.deployHook;updEnv();toast('✓ שמור — העתק .env.local')}
+
+async function triggerDeploy(){
+  const hook=cfg.deployHook||document.getElementById('s-hook')?.value
+  if(!hook){toast('הכנס Vercel Deploy Hook URL','#D29922');return}
+  const btn=document.getElementById('deploy-btn');if(btn){btn.disabled=true;btn.textContent='מדפלוי...'}
+  try{
+    const r=await fetch(hook,{method:'POST'})
+    const d=await r.json()
+    if(d.job){
+      toast(`🚀 Vercel מדפלוי! Job: ${d.job.state}`)
+      addChatMsg&&addChatMsg('ai','🚀 **Vercel Deploy הופעל!**\n\nהאתר יתעדכן תוך כ-60 שניות.\nJob ID: '+d.job.id,[], true)
+    }else{toast('🚀 Deploy hook נשלח!')}
+  }catch(e){
+    // CORS blocked - that's normal from browser, hook was still called
+    toast('🚀 Deploy hook נשלח! (CORS expected)')
+  }
+  if(btn){btn.disabled=false;btn.textContent='🚀 Deploy'}
+}
+
+function updEnv(){
+  const t=`# GRABLO .env.local — ${new Date().toLocaleDateString('he-IL')}
+# ══ Supabase (ALREADY LIVE ✓) ══════════════════
+NEXT_PUBLIC_SUPABASE_URL=https://qhzvprfzfbrrqdszoafi.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFoenZwcmZ6ZmJycnFkc3pvYWZpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ3MDQ5MjUsImV4cCI6MjA5MDI4MDkyNX0.TL-jHs74hF0ovM3rIhvIYXcifiPbQLiTG2Cj6CA8uok
+SUPABASE_SERVICE_ROLE_KEY=${cfg.supSvc||'<SUPABASE DASHBOARD → Settings → API → service_role>'}
+# ══ AI ══════════════════════════════════════════
+ANTHROPIC_API_KEY=${cfg.anth||'sk-ant-...'}
+# ══ Sumit Payments ══════════════════════════════
+NEXT_PUBLIC_SUMIT_COMPANY_ID=${cfg.sumitCid||''}
+NEXT_PUBLIC_SUMIT_PUBLIC_KEY=${cfg.sumitPub||''}
+SUMIT_PRIVATE_KEY=${cfg.sumitPrv||''}
+# ══ AliExpress ══════════════════════════════════
+ALIEXPRESS_APP_KEY=${cfg.aliKey||''}
+ALIEXPRESS_APP_SECRET=${cfg.aliSec||''}
+ALIEXPRESS_ACCESS_TOKEN=${cfg.aliTkn||''}
+# ══ TikTok ══════════════════════════════════════
+TIKTOK_CLIENT_KEY=${cfg.ttkKey||''}
+TIKTOK_ACCESS_TOKEN=${cfg.ttkTkn||''}
+# ══ Store Config ════════════════════════════════
+NEXT_PUBLIC_SITE_URL=https://grablo.com
+NEXT_PUBLIC_BRAND_NAME=GRABLO
+NEXT_PUBLIC_FREE_SHIP_FROM=${cfg.freeShip||199}
+NEXT_PUBLIC_MARKUP_MIN=${cfg.markup||4.0}
+NEXT_PUBLIC_USD_TO_ILS=${cfg.usdIls||3.72}
+ADMIN_SECRET=${cfg.admSec||'<CHOOSE STRONG PASSWORD>'}
+# ══ Vercel Deploy Hook ══════════════════════════
+VERCEL_DEPLOY_HOOK=${cfg.deployHook||'<Vercel → Project → Settings → Git → Deploy Hooks>'}`
+  const el=document.getElementById('env-out');if(el)el.textContent=t
+}
+function copyEnv(){navigator.clipboard?.writeText(document.getElementById('env-out')?.textContent||'');toast('📋 .env.local הועתק!')}
+
+async function testAnth(){
+  if(!cfg.anth){toast('הכנס API Key','#D29922');return}
+  toast('בודק...')
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-haiku-4-5-20251001',max_tokens:5,messages:[{role:'user',content:'hi'}]})})
+    const d=await r.json()
+    if(d.content){updSt('ai',true);toast('✓ Anthropic מחובר!')}
+    else toast('✗ '+d.error?.message,'#F85149')
+  }catch(e){toast('✗ '+e.message,'#F85149')}
+}
+function testSumit(){updSumit();toast('✓ Sumit שמור — בדיקה אמיתית דורשת שרת')}
+async function testSupa(){
+  if(!cfg.supSvc){toast('הכנס Service Role Key','#D29922');return}
+  const r=await fetch(`${SB}/rest/v1/products?limit=1`,{headers:{'apikey':cfg.supSvc,'Authorization':`Bearer ${cfg.supSvc}`}})
+  if(r.ok){updSt('supa',true);toast('✓ Supabase Service Role מחובר!')}
+  else toast('✗ Key שגוי','#F85149')
+}
+
+/* ── TOAST ── */
+function toast(msg,bg='var(--grn)'){
+  const t=document.getElementById('toast')
+  t.textContent=msg;t.style.background=bg;t.style.color=bg==='var(--grn)'||bg.includes('3FB950')?'#000':'#fff'
+  t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500)
+}
+
+/* ══ CLAUDE CHAT ══ */
+const SB_FN=`${SB}/functions/v1`
+let chatHistory=[],pendingActions=[],chatDbState={}
+const CHAT_SCHEMA=`Schema (Supabase):
+products(id uuid, slug text UNIQUE, title_he, subtitle_he, description_he, short_description, bullet_points text[], price numeric, compare_price, cost_price, images jsonb, category, is_active bool, is_featured bool, rating, review_count int, tiktok_views bigint, tiktok_hook, badge_text, qty_discount jsonb, sort_order int)
+orders(id uuid, order_number, status[pending/processing/ordered_from_ali/shipped/delivered/cancelled], customer_name, total numeric, created_at)
+shipping_options(id uuid, name_he, price numeric, free_from numeric, days_min int, days_max int, is_active bool, sort_order int)
+promo_codes(id uuid, code UNIQUE, type[percent/fixed], value numeric, min_order, max_uses int, used_count int, expires_at, is_active bool)
+RULES: price >= cost_price*3.72*4; never DELETE, use is_active=false; Hebrew content only`
+
+async function getChatDbContext(){
+  const[ps,os,sh,pr]=await Promise.all([
+    sbGet('products','select=id,slug,title_he,price,compare_price,cost_price,category,is_active,is_featured,tiktok_views,badge_text,sort_order&order=sort_order&limit=40'),
+    sbGet('orders','select=id,order_number,status,total,created_at&order=created_at.desc&limit=10'),
+    sbGet('shipping_options','select=id,name_he,price,free_from,is_active&order=sort_order'),
+    sbGet('promo_codes','select=id,code,type,value,is_active&limit=10'),
+  ])
+  chatDbState={prods:ps,orders:os,shipping:sh,promos:pr}
+  const lbl=`מחובר · ${(ps||[]).filter(p=>p.is_active).length} מוצרים פעילים · ${(os||[]).length} הזמנות`
+  const el=document.getElementById('chat-ctx-label');if(el)el.textContent=lbl
+  return`\nמצב DB:\nProducts(${(ps||[]).length}): ${JSON.stringify((ps||[]).map(p=>({id:p.id,slug:p.slug,nm:p.title_he,pr:p.price,cost:p.cost_price,cat:p.category,active:p.is_active,feat:p.is_featured,badge:p.badge_text})))}\nShipping: ${JSON.stringify(sh||[])}\nPromos: ${JSON.stringify(pr||[])}\nOrders(${(os||[]).length}): ${JSON.stringify((os||[]).map(o=>({id:o.id,num:o.order_number,st:o.status,tot:o.total})))}`
+}
+
+async function sendChat(){
+  const inp=document.getElementById('chat-inp')
+  const msg=inp?.value.trim();if(!msg)return
+  inp.value=''
+  addChatMsg('user',msg)
+  const tid=document.getElementById('chat-typing-ind'),sb=document.getElementById('chat-send')
+  if(tid)tid.style.display='flex';if(sb)sb.disabled=true
+  chatHistory.push({role:'user',content:msg})
+  try{
+    let parsed
+
+    // Try server-side Edge Function first (if ANTHROPIC_API_KEY set in Supabase Secrets)
+    const edgeTry = await fetch(`${SB}/functions/v1/ai-admin`,{
+      method:'POST',
+      headers:{'Content-Type':'application/json','x-admin-secret':cfg.admSec||'GRABLO_DEV',
+        'apikey':SK,'Authorization':`Bearer ${SK}`},
+      body:JSON.stringify({messages:chatHistory.slice(-12),anthropic_key:cfg.anth||''})
+    })
+    if(edgeTry.ok){
+      const edgeData=await edgeTry.json()
+      if(!edgeData.error) { parsed=edgeData; chatHistory.push({role:'assistant',content:JSON.stringify(parsed)}) }
+    }
+
+    // Fallback: direct browser call if Edge Function fails or key not in secrets
+    if(!parsed){
+      if(!cfg.anth){
+        if(tid)tid.style.display='none';if(sb)sb.disabled=false
+        toast('הכנס Anthropic Key בהגדרות, או הוסף ANTHROPIC_API_KEY ל-Supabase Secrets','#D29922')
+        nav('settings'); return
+      }
+      const dbCtx=await getChatDbContext()
+      const sys=`You are Claude AI in GRABLO dropshipping store admin (Israel).\n${CHAT_SCHEMA}\n${dbCtx}\nRules: respond ONLY in JSON: {"response":"Hebrew","actions":[{"type":"sql","description":"d","sql":"SQL","preview":"b->a"}],"info_only":false,"summary":"s"}. If informational: info_only:true, actions:[].`
+      const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:2000,system:sys,messages:chatHistory.slice(-12)})})
+      const data=await res.json()
+      const raw=data.content?.[0]?.text?.trim()||'{}'
+      chatHistory.push({role:'assistant',content:raw})
+      try{parsed=JSON.parse(raw.replace(/```json|```/g,'').trim())}catch{parsed={response:raw,actions:[],info_only:true}}
+    }
+
+    if(tid)tid.style.display='none';if(sb)sb.disabled=false
+    const hasAct=parsed.actions?.length>0&&!parsed.info_only
+    addChatMsg('ai',parsed.response||'...',parsed.actions,parsed.info_only)
+    if(hasAct){pendingActions=parsed.actions;showPubBar()}
+  }catch(e){
+    if(tid)tid.style.display='none';if(sb)sb.disabled=false
+    addChatMsg('ai',`שגיאה: ${e.message}`)
+    toast('✗ '+e.message,'#F85149')
+  }
+}
+
+function addChatMsg(role,text,actions=[],infoOnly=false){
+  const msgs=document.getElementById('chat-msgs');if(!msgs)return
+  const div=document.createElement('div');div.className=`chat-msg ${role==='user'?'user-msg':'ai-msg'}`
+  let ah=''
+  if(actions?.length>0&&!infoOnly){
+    ah=`<div class="actions-panel" style="margin-top:10px"><div class="actions-title">📋 שינויים מוצעים (${actions.length})</div>${actions.map((a,i)=>`<div class="action-item"><div class="action-desc"><span class="action-status as-pending" id="act-st-${Date.now()}-${i}">⏳ ממתין</span>${a.description||''}</div>${a.sql?`<div class="action-sql">${escHtml(a.sql)}</div>`:''}<div class="action-preview">${a.preview||''}</div></div>`).join('')}</div>`
+  }
+  div.innerHTML=`<div class="msg-av">${role==='user'?'אתה':'🤖'}</div><div><div class="msg-bbl">${text.replace(/\n/g,'<br>')}${ah}</div></div>`
+  msgs.appendChild(div);msgs.scrollTop=msgs.scrollHeight
+}
+
+function escHtml(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+
+function showPubBar(){
+  const bar=document.getElementById('pub-bar');if(bar)bar.style.display='flex'
+  const st=document.getElementById('pub-status');if(st)st.textContent=`${pendingActions.length} שינויים מוכנים`
+}
+function cancelPending(){pendingActions=[];const bar=document.getElementById('pub-bar');if(bar)bar.style.display='none'}
+
+async function publishAllActions(){
+  if(!pendingActions.length)return
+  const btn=document.getElementById('pub-btn'),st=document.getElementById('pub-status')
+  if(btn)btn.disabled=true;if(st)st.textContent='מבצע...'
+  let ok=0,err=0
+  for(let i=0;i<pendingActions.length;i++){
+    const a=pendingActions[i]
+    if(a.type==='query'||!a.sql){ok++;continue}
+    try{
+      const svcKey=cfg.supSvc||SK
+      // Try via execute-sql Edge Function
+      const r=await fetch(`${SB_FN}/execute-sql`,{method:'POST',headers:{'Content-Type':'application/json','x-admin-secret':cfg.admSec||'GRABLO_DEV','apikey':svcKey,'Authorization':`Bearer ${svcKey}`},body:JSON.stringify({sql:a.sql})})
+      const d=await r.json()
+      if(d.success||d.executed||d.data!==undefined){ok++}
+      else{
+        // Fallback: try direct Supabase RPC
+        const rpc=await fetch(`${SB}/rest/v1/rpc/admin_exec_sql`,{method:'POST',headers:{'apikey':svcKey,'Authorization':`Bearer ${svcKey}`,'Content-Type':'application/json'},body:JSON.stringify({query_text:a.sql,admin_secret:cfg.admSec||''})})
+        if(rpc.ok)ok++;else{err++;addChatMsg('ai',`⚠ שאילתה ${i+1} נכשלה. הרץ ידנית ב-Supabase SQL Editor:\n${a.sql}`,[], true)}
+      }
+    }catch(e){err++;addChatMsg('ai',`✗ שגיאה: ${e.message}`,[], true)}
+  }
+  if(btn)btn.disabled=false
+  const sum=`✓ ${ok} בוצעו${err>0?` · ✗ ${err} נכשלו`:''}`
+  if(st)st.textContent=sum
+  toast(sum,err===0?'var(--grn)':'#D29922')
+  if(ok>0){addChatMsg('ai',`✅ ${sum} — הנתונים עודכנו ב-DB.`);getChatDbContext()}
+  pendingActions=[];setTimeout(()=>{const bar=document.getElementById('pub-bar');if(bar)bar.style.display='none'},3000)
+}
+
+function quickCmd(cmd){const inp=document.getElementById('chat-inp');if(inp){inp.value=cmd;sendChat()}}
+function chatKeydown(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendChat()}}
+function clearChat(){chatHistory=[];pendingActions=[];const msgs=document.getElementById('chat-msgs');if(msgs)msgs.innerHTML='<div class="chat-msg ai-msg"><div class="msg-av">🤖</div><div class="msg-bbl">שיחה נוקתה. מה תרצה לעשות?</div></div>';const bar=document.getElementById('pub-bar');if(bar)bar.style.display='none'}
+function showDbContext(){addChatMsg('ai',`מצב DB נוכחי:\nProducts: ${(chatDbState.prods||[]).length} | Orders: ${(chatDbState.orders||[]).length} | Shipping: ${(chatDbState.shipping||[]).length}`,[], true)}
+
+/* ── INIT ── */
+loadDash()
+updEnv()
+getChatDbContext()
+setTimeout(()=>renderPreviewImg(),500)
+</script>
+</body>
+</html>
